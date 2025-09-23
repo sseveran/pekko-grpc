@@ -196,7 +196,7 @@ jobs:
       - name: Test Gradle Java ${{ matrix.SCALA_VERSION }}
         run: |-
           cd plugin-tester-java
-          ./gradlew clean test --console=plain --info --stacktrace -Dpekko.grpc.project.version=$(cat ~/.version)
+          ./gradlew clean test --console=plain --debug --stacktrace -Dpekko.grpc.project.version=$(cat ~/.version)
 
       - name: Test Gradle Scala ${{ matrix.SCALA_VERSION }}
         run: |-
