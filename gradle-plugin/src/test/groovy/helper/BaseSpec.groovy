@@ -38,6 +38,10 @@ abstract class BaseSpec extends Specification {
 plugins {
   id '$PLUGIN_CODE'
 }
+repositories {
+  mavenLocal()
+  mavenCentral()
+}
 project.dependencies {
     implementation "com.typesafe.scala-logging:scala-logging_2.12:3.9.2"
 }

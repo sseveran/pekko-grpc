@@ -17,6 +17,15 @@ import org.gradle.testkit.runner.TaskOutcome
 class ConfigurationCacheSpec extends BaseSpec {
 
     private static final List<String> CONFIG_CACHE_FLAGS = ["--configuration-cache", "--stacktrace"]
+    private static final String BASELINE_VERSION_FOR_TEST = "1.0.3-dev"
+
+    def setup() {
+        System.setProperty("pekko.grpc.baseline.version", BASELINE_VERSION_FOR_TEST)
+    }
+
+    def cleanup() {
+        System.clearProperty("pekko.grpc.baseline.version")
+    }
 
     private BuildResult runWithConfigurationCache(String task) {
         GradleRunner.create()
@@ -33,6 +42,12 @@ class ConfigurationCacheSpec extends BaseSpec {
         createBuildFolder()
         generateBuildScripts()
         new File(srcDir, "example.proto").text = "syntax = \"proto3\"; package example; message Ping { string name = 1; }"
+        def javaDir = new File(projectDir.root, "src/main/java/example")
+        javaDir.mkdirs()
+        new File(javaDir, "Main.java").text = '''package example;
+
+public class Main {}
+'''
 
         when: "first execution stores configuration cache entry"
         BuildResult firstResult = runWithConfigurationCache("compileJava")
@@ -47,5 +62,6 @@ class ConfigurationCacheSpec extends BaseSpec {
         then:
         secondResult.output.contains("Configuration cache entry reused.") || secondResult.output.contains("Reusing configuration cache.")
         secondResult.task(":compileJava").outcome == TaskOutcome.SKIPPED
+        gradleVersion << ["8.14.0"]
     }
 }
