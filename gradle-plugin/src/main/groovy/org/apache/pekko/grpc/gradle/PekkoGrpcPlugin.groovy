@@ -152,9 +152,13 @@ class PekkoGrpcPlugin implements Plugin<Project> {
         }
 
         project.afterEvaluate { Project p ->
-            // Configure compileJava with a CC-safe onlyIf that depends only on the task instance.
-            p.tasks.named("compileJava", JavaCompile).configure { JavaCompile jc ->
-                jc.onlyIf { !((JavaCompile) it).source.asFileTree.isEmpty() }
+//            // Configure compileJava with a CC-safe onlyIf that depends only on the task instance.
+//            p.tasks.named("compileJava", JavaCompile).configure { JavaCompile jc ->
+//                jc.onlyIf { !((JavaCompile) it).source.asFileTree.isEmpty() }
+//            }
+            //Check exist java source before run compileJava.
+            p.tasks.getByName("compileJava").onlyIf {
+                !p.sourceSets.main.allJava.isEmpty()
             }
 
             def scalaVersion = autodetectScala()
